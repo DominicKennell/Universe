@@ -1,0 +1,1950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌌 Universe Simulator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0a1a;
+            color: #ffffff;
+            overflow: hidden;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #9ca3af;
+            font-size: 0.875rem;
+        }
+
+        .main-content {
+            display: flex;
+            gap: 20px;
+            flex: 1;
+            min-height: 0;
+        }
+
+        @media (max-width: 1200px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .info-panel {
+                width: 100%;
+                max-height: 400px;
+            }
+        }
+
+        .canvas-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #universe-canvas {
+            border: 2px solid #3b82f6;
+            border-radius: 8px;
+            cursor: pointer;
+            background: #000;
+            display: block;
+            width: 100%;
+            height: auto;
+            max-width: 800px;
+            max-height: 325px;
+        }
+
+        .controls {
+            margin-top: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            background: #1f2937;
+            padding: 12px;
+            border-radius: 8px;
+        }
+
+        .btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2563eb;
+        }
+
+        .btn-danger {
+            background: #dc2626;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #b91c1c;
+        }
+
+        .speed-control {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #d1d5db;
+        }
+
+        .speed-control select {
+            background: #374151;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .tick-counter {
+            background: #374151;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.875rem;
+        }
+
+        .info-panel {
+            width: 320px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            overflow-y: auto;
+            max-height: 100%;
+        }
+
+        .panel {
+            background: #1f2937;
+            padding: 16px;
+            border-radius: 8px;
+            border: 2px solid #374151;
+        }
+
+        .panel.selected {
+            border-color: #3b82f6;
+        }
+
+        .panel h3 {
+            font-size: 1.25rem;
+            margin-bottom: 12px;
+            color: #60a5fa;
+        }
+
+        .planet-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .planet-color {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+
+        .stat-card {
+            background: #111827;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+        }
+
+        .stat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+        }
+
+        .stat-change {
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .stat-change.increase {
+            color: #4ade80;
+        }
+
+        .stat-change.decrease {
+            color: #f87171;
+        }
+
+        .stat-value {
+            font-size: 1.125rem;
+            font-family: 'Courier New', monospace;
+            margin-bottom: 8px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #374151;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #374151;
+        }
+
+        .info-item {
+            background: #111827;
+            padding: 8px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .info-item-label {
+            font-size: 0.75rem;
+            color: #9ca3af;
+            margin-bottom: 4px;
+        }
+
+        .info-item-value {
+            font-weight: 600;
+        }
+
+        .relations-list {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #374151;
+        }
+
+        .relations-list h4 {
+            font-size: 0.875rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .relation-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.75rem;
+            margin-bottom: 8px;
+        }
+
+        .relation-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .relation-progress {
+            width: 64px;
+            height: 8px;
+            background: #374151;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .history-list {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #374151;
+            max-height: 128px;
+            overflow-y: auto;
+        }
+
+        .history-list h4 {
+            font-size: 0.875rem;
+            margin-bottom: 8px;
+        }
+
+        .history-item {
+            font-size: 0.75rem;
+            color: #9ca3af;
+            background: #111827;
+            padding: 6px;
+            border-radius: 4px;
+            margin-bottom: 4px;
+        }
+
+        .history-tick {
+            color: #60a5fa;
+        }
+
+        .event-log {
+            min-height: 150px;
+        }
+
+        .event-list {
+            font-size: 0.75rem;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .event-item {
+            color: #d1d5db;
+            border-left: 2px solid #3b82f6;
+            padding: 6px 0 6px 8px;
+            margin-bottom: 4px;
+        }
+
+        .legend {
+            font-size: 0.75rem;
+        }
+
+        .legend-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .legend-item {
+            color: #9ca3af;
+            margin-bottom: 4px;
+        }
+
+        .placeholder {
+            text-align: center;
+            padding: 32px;
+            border: 2px solid #374151;
+        }
+
+        .placeholder-icon {
+            font-size: 3rem;
+            margin-bottom: 12px;
+        }
+
+        .placeholder-text {
+            color: #9ca3af;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #1f2937;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #4b5563;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6b7280;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌌 Universe Simulator</h1>
+            <p>AI civilizations evolve, trade, and survive in a procedurally generated universe</p>
+        </div>
+
+        <div class="main-content">
+            <div class="canvas-section">
+                <canvas id="universe-canvas" width="800" height="325"></canvas>
+                
+                <div class="controls">
+                    <button id="pauseBtn" class="btn btn-primary">
+                        <span>⏸</span>
+                        <span id="pauseText">Pause</span>
+                    </button>
+                    <button id="resetBtn" class="btn btn-danger">
+                        <span>↻</span>
+                        <span>Reset</span>
+                    </button>
+                    <div class="speed-control">
+                        <span>Speed:</span>
+                        <select id="speedSelect">
+                            <option value="2000">Slow</option>
+                            <option value="1000" selected>Normal</option>
+                            <option value="500">Fast</option>
+                        </select>
+                    </div>
+                    <div class="tick-counter">
+                        Cycle: <span id="tickCounter">0</span>
+                    </div>
+                    <div id="aiStatus" class="tick-counter" style="font-size: 0.75rem;">
+                        AI: <span id="aiStatusText" style="color: #4ade80;">Advanced ✓</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-panel">
+                <div id="planetProfile" class="panel placeholder">
+                    <div class="placeholder-icon">🌍</div>
+                    <p class="placeholder-text">Click on a planet to view its profile</p>
+                </div>
+
+                <div class="panel event-log">
+                    <h3>🔥 Universe Events</h3>
+                    <div id="eventLog" class="event-list"></div>
+                </div>
+
+                <div class="panel legend">
+                    <div class="legend-title">Legend:</div>
+                    <div class="legend-item">💰 Trade Focus | 🤝 Diplomacy Focus</div>
+                    <div class="legend-item">⚔️ Military Focus | 🌿 Conservation Focus</div>
+                    <div class="legend-item">💀 Extinct Civilization</div>
+                    <div class="legend-item" style="margin-top: 8px;">
+                        <span style="color: #4ade80;">Green lines</span> = Alliance (70+)
+                    </div>
+                    <div class="legend-item">
+                        <span style="color: #60a5fa;">Blue lines</span> = Neutral (40-70)
+                    </div>
+                    <div class="legend-item">
+                        <span style="color: #f87171;">Red lines</span> = Hostile (&lt;40)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let planets = [];
+        let selectedPlanet = null;
+        let isPaused = false;
+        let tick = 0;
+        let speed = 1000;
+        let gameInterval = null;
+        let previousStats = {};
+        let eventLog = [];
+        let useRealAI = false;
+        
+        // Neural network memory for learning
+        let aiMemory = {
+            // Store action outcomes for each planet
+            experiences: {},
+            // Learning rate
+            alpha: 0.1,
+            // Discount factor for future rewards
+            gamma: 0.9
+        };
+
+        const canvas = document.getElementById('universe-canvas');
+        const ctx = canvas.getContext('2d');
+
+        // Make canvas responsive
+        function resizeCanvas() {
+            const container = canvas.parentElement;
+            const maxWidth = container.clientWidth;
+            const aspectRatio = 800 / 325;
+            
+            let width = Math.min(maxWidth, 800);
+            let height = width / aspectRatio;
+            
+            if (height > 325) {
+                height = 325;
+                width = height * aspectRatio;
+            }
+            
+            canvas.style.width = width + 'px';
+            canvas.style.height = height + 'px';
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function initializePlanets() {
+            const newPlanets = [];
+            const numPlanets = 8;
+            const centerX = 400;
+            const centerY = 162.5; // Center of 325px height canvas
+            const maxDistance = 120; // Reduced for shorter canvas
+            const padding = 40; // Padding from canvas edges
+
+            for (let i = 0; i < numPlanets; i++) {
+                // Randomized angle and distance for varied positioning
+                const angle = (i / numPlanets) * Math.PI * 2 + (Math.random() - 0.5) * 0.5;
+                const distance = 60 + Math.random() * maxDistance;
+                
+                let x = centerX + Math.cos(angle) * distance;
+                let y = centerY + Math.sin(angle) * distance;
+                
+                // Clamp positions to stay within canvas bounds with padding
+                x = Math.max(padding, Math.min(800 - padding, x));
+                y = Math.max(padding, Math.min(325 - padding, y));
+                
+                newPlanets.push({
+                    id: i,
+                    name: `Planet ${String.fromCharCode(65 + i)}`,
+                    x: x,
+                    y: y,
+                    size: 15 + Math.random() * 20,
+                    color: `hsl(${Math.random() * 360}, 70%, 60%)`,
+                    population: Math.floor(50 + Math.random() * 400),
+                    resources: Math.floor(100 + Math.random() * 400),
+                    technology: Math.floor(5 + Math.random() * 40),
+                    military: Math.floor(10 + Math.random() * 80),
+                    diplomacy: Math.random() * 100,
+                    conservation: Math.random() * 100,
+                    focus: ['trade', 'diplomacy', 'military', 'conservation'][Math.floor(Math.random() * 4)],
+                    relations: {},
+                    history: [],
+                    disasters: 0,
+                    age: 0
+                });
+            }
+
+            newPlanets.forEach(planet => {
+                newPlanets.forEach(other => {
+                    if (planet.id !== other.id) {
+                        planet.relations[other.id] = 50 + Math.random() * 50;
+                    }
+                });
+            });
+
+            return newPlanets;
+        }
+
+        // Advanced local AI decision-making (no API needed)
+        async function makeRealAIDecision(planet, allPlanets) {
+            const otherPlanets = allPlanets.filter(p => p.id !== planet.id && p.population > 10);
+            
+            if (otherPlanets.length === 0) {
+                return makeFallbackAIDecision(planet, allPlanets);
+            }
+
+            // Initialize memory for this planet if doesn't exist
+            if (!aiMemory.experiences[planet.id]) {
+                aiMemory.experiences[planet.id] = {
+                    lastAction: null,
+                    lastState: null,
+                    actionWeights: {
+                        conserve: 1.0,
+                        research: 1.0,
+                        fortify: 1.0,
+                        ally: 1.0,
+                        trade: 1.0,
+                        declare_war: 1.0
+                    },
+                    totalReward: 0,
+                    actionHistory: [],
+                    generation: 0, // Original civilization
+                    parentId: null
+                };
+            }
+
+            const memory = aiMemory.experiences[planet.id];
+
+            // Learn from previous action if exists
+            if (memory.lastAction && memory.lastState) {
+                const reward = calculateReward(memory.lastState, planet);
+                memory.totalReward += reward;
+                
+                // Update action weight based on outcome (reinforcement learning)
+                const learningRate = aiMemory.alpha;
+                memory.actionWeights[memory.lastAction] += learningRate * reward;
+                
+                // Keep weights positive
+                memory.actionWeights[memory.lastAction] = Math.max(0.1, memory.actionWeights[memory.lastAction]);
+                
+                // Track history
+                memory.actionHistory.push({
+                    action: memory.lastAction,
+                    reward: reward,
+                    tick: tick
+                });
+                
+                if (memory.actionHistory.length > 20) {
+                    memory.actionHistory.shift();
+                }
+                
+                console.log(`${planet.name} Learning: ${memory.lastAction} → reward: ${reward.toFixed(2)}, new weight: ${memory.actionWeights[memory.lastAction].toFixed(2)}`);
+            }
+
+            // Calculate comprehensive strategic metrics
+            const metrics = calculateStrategicMetrics(planet, otherPlanets);
+            
+            // Generate all possible actions with scores (applying learned weights)
+            const actions = evaluateAllActions(planet, otherPlanets, metrics, memory.actionWeights);
+            
+            // Add exploration vs exploitation (epsilon-greedy)
+            const explorationRate = 0.15; // 15% chance to try random action
+            let bestAction;
+            
+            if (Math.random() < explorationRate) {
+                // Exploration: try random action
+                bestAction = actions[Math.floor(Math.random() * actions.length)];
+                console.log(`${planet.name} Exploring: trying ${bestAction.action}`);
+            } else {
+                // Exploitation: use best scored action
+                actions.sort((a, b) => b.score - a.score);
+                bestAction = actions[0];
+            }
+            
+            // Store state for next learning iteration
+            memory.lastAction = bestAction.action;
+            memory.lastState = {
+                population: planet.population,
+                resources: planet.resources,
+                technology: planet.technology,
+                military: planet.military,
+                conservation: planet.conservation
+            };
+            
+            console.log(`${planet.name} AI Decision:`, {
+                action: bestAction.action,
+                target: bestAction.target,
+                score: bestAction.score.toFixed(2),
+                reasoning: bestAction.reasoning,
+                learned_weight: memory.actionWeights[bestAction.action].toFixed(2)
+            });
+            
+            updateAIStatus('Learning ✓');
+            
+            return {
+                action: bestAction.action,
+                target: bestAction.target,
+                reasoning: bestAction.reasoning
+            };
+        }
+
+        // Calculate reward based on state change (reinforcement learning)
+        function calculateReward(prevState, currentState) {
+            let reward = 0;
+            
+            // Population change (most important)
+            const popChange = (currentState.population - prevState.population) / Math.max(1, prevState.population);
+            reward += popChange * 50;
+            
+            // Resource change
+            const resChange = (currentState.resources - prevState.resources) / Math.max(1, prevState.resources);
+            reward += resChange * 20;
+            
+            // Technology gain (valuable long-term)
+            const techChange = currentState.technology - prevState.technology;
+            reward += techChange * 3;
+            
+            // Military change
+            const milChange = currentState.military - prevState.military;
+            reward += milChange * 2;
+            
+            // Conservation change
+            const consChange = currentState.conservation - prevState.conservation;
+            reward += consChange * 0.5;
+            
+            // Survival bonus
+            if (currentState.population > 0) {
+                reward += 5;
+            } else {
+                reward -= 100; // Heavy penalty for extinction
+            }
+            
+            // Penalize very low population
+            if (currentState.population < 50) {
+                reward -= 10;
+            }
+            
+            // Bonus for being strong
+            if (currentState.population > 300 && currentState.resources > 300) {
+                reward += 5;
+            }
+            
+            return reward;
+        }
+
+        // Pattern recognition: analyze recent history for trends
+        function analyzePatterns(planet, memory) {
+            if (!memory.actionHistory || memory.actionHistory.length < 5) {
+                return {};
+            }
+            
+            const recentActions = memory.actionHistory.slice(-10);
+            const patterns = {
+                mostSuccessful: null,
+                leastSuccessful: null,
+                avgReward: 0,
+                recentTrend: 0
+            };
+            
+            // Find best and worst actions
+            const actionPerformance = {};
+            recentActions.forEach(entry => {
+                if (!actionPerformance[entry.action]) {
+                    actionPerformance[entry.action] = [];
+                }
+                actionPerformance[entry.action].push(entry.reward);
+            });
+            
+            let bestAvg = -Infinity;
+            let worstAvg = Infinity;
+            
+            for (const [action, rewards] of Object.entries(actionPerformance)) {
+                const avg = rewards.reduce((a, b) => a + b, 0) / rewards.length;
+                if (avg > bestAvg) {
+                    bestAvg = avg;
+                    patterns.mostSuccessful = action;
+                }
+                if (avg < worstAvg) {
+                    worstAvg = avg;
+                    patterns.leastSuccessful = action;
+                }
+            }
+            
+            // Calculate trend
+            const firstHalf = recentActions.slice(0, Math.floor(recentActions.length / 2));
+            const secondHalf = recentActions.slice(Math.floor(recentActions.length / 2));
+            
+            const firstAvg = firstHalf.reduce((sum, e) => sum + e.reward, 0) / firstHalf.length;
+            const secondAvg = secondHalf.reduce((sum, e) => sum + e.reward, 0) / secondHalf.length;
+            
+            patterns.recentTrend = secondAvg - firstAvg;
+            patterns.avgReward = recentActions.reduce((sum, e) => sum + e.reward, 0) / recentActions.length;
+            
+            return patterns;
+        }
+
+        // Calculate strategic situation metrics
+        function calculateStrategicMetrics(planet, otherPlanets) {
+            const militaryStrength = planet.military + planet.technology;
+            
+            return {
+                // Survival metrics
+                populationHealth: planet.population / 400, // 0-1 scale
+                resourceAbundance: planet.resources / 500,
+                militaryPower: militaryStrength / 150,
+                techLevel: planet.technology / 50,
+                conservationLevel: planet.conservation / 100,
+                
+                // Relative power
+                averageEnemyStrength: otherPlanets.reduce((sum, p) => {
+                    if (planet.relations[p.id] < 40) {
+                        return sum + (p.military + p.technology);
+                    }
+                    return sum;
+                }, 0) / Math.max(1, otherPlanets.filter(p => planet.relations[p.id] < 40).length),
+                
+                // Diplomatic situation
+                allyCount: otherPlanets.filter(p => planet.relations[p.id] > 70).length,
+                enemyCount: otherPlanets.filter(p => planet.relations[p.id] < 30).length,
+                neutralCount: otherPlanets.filter(p => planet.relations[p.id] >= 30 && planet.relations[p.id] <= 70).length,
+                
+                // Threats and opportunities
+                threats: otherPlanets.filter(p => 
+                    planet.relations[p.id] < 50 && 
+                    (p.military + p.technology) > militaryStrength * 0.8
+                ),
+                weakTargets: otherPlanets.filter(p => 
+                    planet.relations[p.id] < 30 && 
+                    (p.military + p.technology) < militaryStrength * 0.7 &&
+                    p.resources > 100
+                ),
+                potentialAllies: otherPlanets.filter(p => 
+                    planet.relations[p.id] >= 40 && 
+                    planet.relations[p.id] < 80
+                ),
+                tradePartners: otherPlanets.filter(p => 
+                    planet.relations[p.id] > 50 && 
+                    p.resources > 100
+                )
+            };
+        }
+
+        // Evaluate all possible actions and score them
+        function evaluateAllActions(planet, otherPlanets, metrics, learnedWeights) {
+            const actions = [];
+            
+            // CONSERVE action
+            const conserveScore = evaluateConserve(planet, metrics);
+            actions.push({
+                action: 'conserve',
+                target: null,
+                score: conserveScore.score * (learnedWeights ? learnedWeights.conserve : 1.0),
+                reasoning: conserveScore.reasoning
+            });
+            
+            // RESEARCH action
+            if (planet.resources > 40) {
+                const researchScore = evaluateResearch(planet, metrics);
+                actions.push({
+                    action: 'research',
+                    target: null,
+                    score: researchScore.score * (learnedWeights ? learnedWeights.research : 1.0),
+                    reasoning: researchScore.reasoning
+                });
+            }
+            
+            // FORTIFY action
+            if (planet.resources > 30 && planet.population > 50) {
+                const fortifyScore = evaluateFortify(planet, metrics);
+                actions.push({
+                    action: 'fortify',
+                    target: null,
+                    score: fortifyScore.score * (learnedWeights ? learnedWeights.fortify : 1.0),
+                    reasoning: fortifyScore.reasoning
+                });
+            }
+            
+            // ALLY actions
+            metrics.potentialAllies.forEach(target => {
+                const allyScore = evaluateAlly(planet, target, metrics);
+                actions.push({
+                    action: 'ally',
+                    target: target.name,
+                    score: allyScore.score * (learnedWeights ? learnedWeights.ally : 1.0),
+                    reasoning: allyScore.reasoning
+                });
+            });
+            
+            // TRADE actions
+            if (planet.resources > 60) {
+                metrics.tradePartners.forEach(target => {
+                    const tradeScore = evaluateTrade(planet, target, metrics);
+                    actions.push({
+                        action: 'trade',
+                        target: target.name,
+                        score: tradeScore.score * (learnedWeights ? learnedWeights.trade : 1.0),
+                        reasoning: tradeScore.reasoning
+                    });
+                });
+            }
+            
+            // WAR actions
+            if (planet.military > 30 && planet.population > 150) {
+                metrics.weakTargets.forEach(target => {
+                    const warScore = evaluateWar(planet, target, metrics);
+                    actions.push({
+                        action: 'declare_war',
+                        target: target.name,
+                        score: warScore.score * (learnedWeights ? learnedWeights.declare_war : 1.0),
+                        reasoning: warScore.reasoning
+                    });
+                });
+            }
+            
+            return actions;
+        }
+
+        // Score individual actions
+        function evaluateConserve(planet, metrics) {
+            let score = 50; // Base score
+            let reasoning = "Steady development";
+            
+            // Critical population boost
+            if (metrics.populationHealth < 0.2) {
+                score += 80;
+                reasoning = "Population crisis - immediate survival priority";
+            } else if (metrics.populationHealth < 0.4) {
+                score += 40;
+                reasoning = "Low population - focusing on growth";
+            }
+            
+            // Conservation focus bonus
+            if (planet.focus === 'conservation') {
+                score += 30;
+                reasoning = "Environmental sustainability strategy";
+            }
+            
+            // Low resources penalty (can't do much else anyway)
+            if (metrics.resourceAbundance < 0.2) {
+                score += 20;
+                reasoning = "Resource conservation required";
+            }
+            
+            return { score, reasoning };
+        }
+
+        function evaluateResearch(planet, metrics) {
+            let score = 40;
+            let reasoning = "Technology advancement";
+            
+            // Tech gap incentive
+            if (metrics.techLevel < 0.5) {
+                score += 50;
+                reasoning = "Closing technology gap";
+            }
+            
+            // Trade focus bonus
+            if (planet.focus === 'trade') {
+                score += 40;
+                reasoning = "Tech investment for economic growth";
+            }
+            
+            // High resources enable research
+            if (metrics.resourceAbundance > 0.7) {
+                score += 25;
+                reasoning = "Investing surplus in research";
+            }
+            
+            // Threat penalty (need military instead)
+            if (metrics.threats.length > 0 && metrics.militaryPower < 0.3) {
+                score -= 30;
+            }
+            
+            return { score, reasoning };
+        }
+
+        function evaluateFortify(planet, metrics) {
+            let score = 30;
+            let reasoning = "Military buildup";
+            
+            // Threat response
+            if (metrics.threats.length > 0) {
+                score += 60;
+                reasoning = `Defending against ${metrics.threats.length} threat(s)`;
+            }
+            
+            // Military focus bonus
+            if (planet.focus === 'military') {
+                score += 50;
+                reasoning = "Military supremacy doctrine";
+            }
+            
+            // Weak military penalty
+            if (metrics.militaryPower < 0.3) {
+                score += 35;
+                reasoning = "Building defense capacity";
+            }
+            
+            // Diplomatic focus penalty
+            if (planet.focus === 'diplomacy') {
+                score -= 20;
+            }
+            
+            return { score, reasoning };
+        }
+
+        function evaluateAlly(planet, target, metrics) {
+            let score = 35;
+            let reasoning = `Diplomatic relations with ${target.name}`;
+            
+            // Diplomacy focus bonus
+            if (planet.focus === 'diplomacy') {
+                score += 50;
+                reasoning = `Alliance network expansion with ${target.name}`;
+            }
+            
+            // Threat response - seek protection
+            if (metrics.threats.length > 0 && metrics.militaryPower < 0.4) {
+                score += 45;
+                reasoning = `Seeking protection from ${target.name}`;
+            }
+            
+            // Few allies incentive
+            if (metrics.allyCount < 2) {
+                score += 30;
+                reasoning = `Building alliance network with ${target.name}`;
+            }
+            
+            // Prefer stronger allies when threatened
+            const targetStrength = target.military + target.technology;
+            if (metrics.threats.length > 0 && targetStrength > 50) {
+                score += 25;
+            }
+            
+            return { score, reasoning };
+        }
+
+        function evaluateTrade(planet, target, metrics) {
+            let score = 40;
+            let reasoning = `Economic exchange with ${target.name}`;
+            
+            // Trade focus bonus
+            if (planet.focus === 'trade') {
+                score += 60;
+                reasoning = `Trade network expansion with ${target.name}`;
+            }
+            
+            // High resources enable trade
+            if (metrics.resourceAbundance > 0.6) {
+                score += 35;
+                reasoning = `Leveraging resources to trade with ${target.name}`;
+            }
+            
+            // Tech gap incentive
+            if (metrics.techLevel < 0.6) {
+                score += 30;
+                reasoning = `Acquiring technology from ${target.name}`;
+            }
+            
+            // Good relations bonus
+            const relation = planet.relations[target.id];
+            if (relation > 70) {
+                score += 20;
+                reasoning = `Strengthening partnership with ${target.name}`;
+            }
+            
+            return { score, reasoning };
+        }
+
+        function evaluateWar(planet, target, metrics) {
+            let score = 20; // Base low score (war is risky)
+            let reasoning = `Potential conquest of ${target.name}`;
+            
+            // Military focus bonus
+            if (planet.focus === 'military') {
+                score += 50;
+                reasoning = `Expansionist campaign against ${target.name}`;
+            }
+            
+            // Strong military incentive
+            if (metrics.militaryPower > 0.6) {
+                score += 40;
+                reasoning = `Military superiority over ${target.name}`;
+            }
+            
+            // Resource opportunity
+            if (target.resources > 200) {
+                score += 35;
+                reasoning = `Resource-rich target: ${target.name}`;
+            }
+            
+            // Avoid war if weak or threatened
+            if (metrics.militaryPower < 0.4 || metrics.threats.length > 1) {
+                score -= 60;
+            }
+            
+            // Diplomacy focus penalty
+            if (planet.focus === 'diplomacy') {
+                score -= 40;
+            }
+            
+            // Conservation focus penalty
+            if (planet.focus === 'conservation') {
+                score -= 30;
+            }
+            
+            return { score, reasoning };
+        }
+
+        // Update AI status display
+        function updateAIStatus(status) {
+            const statusElement = document.getElementById('aiStatusText');
+            if (status === 'Active ✓') {
+                statusElement.textContent = status;
+                statusElement.style.color = '#4ade80';
+            } else if (status === 'Fallback') {
+                statusElement.textContent = status;
+                statusElement.style.color = '#fbbf24';
+            } else {
+                statusElement.textContent = status;
+                statusElement.style.color = '#f87171';
+            }
+        }
+
+        // Fallback rule-based AI (renamed from makeAIDecision)
+        function makeFallbackAIDecision(planet, allPlanets) {
+            const otherPlanets = allPlanets.filter(p => p.id !== planet.id && p.population > 10);
+            
+            // If no viable targets, focus on internal development
+            if (otherPlanets.length === 0) {
+                if (planet.population < 50) {
+                    return { action: 'conserve', target: null, reasoning: "Rebuilding population" };
+                } else if (planet.resources > 40) {
+                    return { action: 'research', target: null, reasoning: "Advancing technology" };
+                } else {
+                    return { action: 'conserve', target: null, reasoning: "Building resources" };
+                }
+            }
+
+            // Calculate strategic metrics
+            const populationRatio = planet.population / 300;
+            const resourceRatio = planet.resources / 500;
+            const militaryStrength = planet.military + planet.technology;
+            
+            // Assess threats
+            const threats = otherPlanets.filter(p => 
+                planet.relations[p.id] < 50 && 
+                (p.military + p.technology) > militaryStrength * 0.8
+            );
+            
+            const potentialAllies = otherPlanets.filter(p => 
+                planet.relations[p.id] >= 40 && 
+                planet.relations[p.id] < 90
+            );
+            
+            const weakEnemies = otherPlanets.filter(p => 
+                planet.relations[p.id] < 30 && 
+                (p.military + p.technology) < militaryStrength * 0.7 &&
+                p.resources > 100
+            );
+            
+            const strongAllies = otherPlanets.filter(p => planet.relations[p.id] > 80);
+            
+            const tradePartners = otherPlanets.filter(p => 
+                planet.relations[p.id] > 50 && 
+                p.resources > 100 && 
+                planet.resources > 60
+            );
+
+            // Crisis mode
+            if (planet.population < 80) {
+                return { action: 'conserve', target: null, reasoning: "Population crisis" };
+            }
+
+            // Under threat
+            if (threats.length > 0 && planet.military < 40) {
+                if (planet.resources > 30) {
+                    return { action: 'fortify', target: null, reasoning: "Building defenses" };
+                } else if (potentialAllies.length > 0) {
+                    const ally = potentialAllies[Math.floor(Math.random() * potentialAllies.length)];
+                    return { action: 'ally', target: ally.name, reasoning: "Seeking protection" };
+                }
+            }
+
+            // Opportunity
+            if (weakEnemies.length > 0 && planet.military > 30 && planet.population > 150) {
+                const target = weakEnemies[0];
+                return { action: 'declare_war', target: target.name, reasoning: "Opportunistic conquest" };
+            }
+
+            // Focus-based decisions
+            if (planet.focus === 'trade' && tradePartners.length > 0 && planet.resources > 60) {
+                const partner = tradePartners[Math.floor(Math.random() * tradePartners.length)];
+                return { action: 'trade', target: partner.name, reasoning: "Economic expansion" };
+            }
+            
+            if (planet.focus === 'military' && planet.resources > 40 && planet.population > 100) {
+                return { action: 'fortify', target: null, reasoning: "Military buildup" };
+            }
+            
+            if (planet.focus === 'diplomacy' && potentialAllies.length > 0) {
+                const ally = potentialAllies[Math.floor(Math.random() * potentialAllies.length)];
+                return { action: 'ally', target: ally.name, reasoning: "Diplomatic expansion" };
+            }
+            
+            if (planet.focus === 'conservation') {
+                return { action: 'conserve', target: null, reasoning: "Environmental focus" };
+            }
+
+            // Default balanced strategy
+            if (planet.resources < 100) {
+                return { action: 'conserve', target: null, reasoning: "Resource management" };
+            }
+            
+            if (planet.technology < 30 && planet.resources > 80) {
+                return { action: 'research', target: null, reasoning: "Technology development" };
+            }
+
+            return { action: 'conserve', target: null, reasoning: "Steady development" };
+        }
+
+        function executeAction(planet, decision, allPlanets) {
+            const targetPlanet = allPlanets.find(p => p.name === decision.target);
+            let logMessage = "";
+
+            // Can't take most actions without population
+            if (planet.population <= 10 && decision.action !== 'conserve') {
+                return null;
+            }
+
+            switch (decision.action) {
+                case 'trade':
+                    if (targetPlanet && targetPlanet.population > 0 && planet.resources > 50) {
+                        planet.resources -= 30;
+                        planet.technology += 2;
+                        targetPlanet.resources += 20;
+                        planet.relations[targetPlanet.id] = Math.min(100, planet.relations[targetPlanet.id] + 10);
+                        logMessage = `${planet.name} traded with ${targetPlanet.name}`;
+                    }
+                    break;
+
+                case 'ally':
+                    if (targetPlanet && targetPlanet.population > 0) {
+                        planet.relations[targetPlanet.id] = Math.min(100, planet.relations[targetPlanet.id] + 20);
+                        targetPlanet.relations[planet.id] = Math.min(100, targetPlanet.relations[planet.id] + 20);
+                        logMessage = `${planet.name} formed alliance with ${targetPlanet.name}`;
+                    }
+                    break;
+
+                case 'declare_war':
+                    if (targetPlanet && targetPlanet.population > 0 && planet.relations[targetPlanet.id] < 40 && planet.military > 10) {
+                        const attacker = planet.military + planet.technology;
+                        const defender = targetPlanet.military + targetPlanet.technology;
+                        
+                        if (attacker > defender) {
+                            planet.resources += Math.floor(targetPlanet.resources * 0.3);
+                            targetPlanet.population = Math.floor(targetPlanet.population * 0.7);
+                            targetPlanet.resources = Math.floor(targetPlanet.resources * 0.5);
+                            
+                            // Attacker also loses some population in war
+                            planet.population = Math.floor(planet.population * 0.95);
+                            
+                            logMessage = `${planet.name} won war against ${targetPlanet.name}!`;
+                        } else {
+                            planet.population = Math.floor(planet.population * 0.8);
+                            planet.military = Math.floor(planet.military * 0.7);
+                            logMessage = `${planet.name} lost war against ${targetPlanet.name}`;
+                        }
+                        planet.relations[targetPlanet.id] = 0;
+                        targetPlanet.relations[planet.id] = 0;
+                    }
+                    break;
+
+                case 'conserve':
+                    planet.conservation += 15;
+                    // Conservation can help recover population
+                    planet.population = Math.floor(planet.population * 1.05);
+                    logMessage = `${planet.name} invested in conservation`;
+                    break;
+
+                case 'research':
+                    if (planet.resources > 40) {
+                        planet.resources -= 40;
+                        planet.technology += 5;
+                        logMessage = `${planet.name} advanced technology`;
+                    }
+                    break;
+
+                case 'fortify':
+                    if (planet.resources > 30 && planet.population > 50) {
+                        planet.resources -= 30;
+                        // Military limited by population
+                        const maxMilitary = planet.population / 10;
+                        planet.military = Math.min(maxMilitary, planet.military + 8);
+                        logMessage = `${planet.name} strengthened military`;
+                    }
+                    break;
+            }
+
+            if (logMessage) {
+                planet.history.push({ tick, action: logMessage });
+                return logMessage;
+            }
+            return null;
+        }
+
+        function triggerDisaster(planet) {
+            const disasters = [
+                { name: 'Meteor Strike', popLoss: 0.15, resLoss: 0.2 },
+                { name: 'Solar Flare', popLoss: 0.1, resLoss: 0.15 },
+                { name: 'Plague', popLoss: 0.25, resLoss: 0.05 },
+                { name: 'Resource Depletion', popLoss: 0.05, resLoss: 0.3 }
+            ];
+
+            const disaster = disasters[Math.floor(Math.random() * disasters.length)];
+            planet.population = Math.max(0, Math.floor(planet.population * (1 - disaster.popLoss)));
+            planet.resources = Math.max(0, Math.floor(planet.resources * (1 - disaster.resLoss)));
+            planet.disasters += 1;
+
+            // If population is critically low, military collapses
+            if (planet.population < 20) {
+                planet.military = Math.floor(planet.military * 0.5);
+            }
+
+            return `⚠️ ${planet.name} hit by ${disaster.name}!`;
+        }
+
+        async function simulationTick() {
+            previousStats = {};
+            planets.forEach(planet => {
+                previousStats[planet.id] = {
+                    population: planet.population,
+                    resources: planet.resources,
+                    technology: planet.technology,
+                    military: planet.military,
+                    conservation: planet.conservation
+                };
+            });
+
+            const newLogs = [];
+
+            // Check for disasters
+            planets.forEach(planet => {
+                if (planet.population > 0 && Math.random() < 0.05) {
+                    const disasterLog = triggerDisaster(planet);
+                    newLogs.push(disasterLog);
+                }
+            });
+
+            // Natural growth and population constraints
+            planets.forEach(planet => {
+                if (planet.population > 0) {
+                    // POPULATION CONSUMES RESOURCES
+                    const resourceConsumption = Math.floor(planet.population / 10); // 1 resource per 10 population
+                    planet.resources -= resourceConsumption;
+                    
+                    // STARVATION: If resources go negative, population dies
+                    if (planet.resources < 0) {
+                        const starvationRate = Math.min(0.15, Math.abs(planet.resources) / 1000); // Up to 15% die
+                        planet.population = Math.floor(planet.population * (1 - starvationRate));
+                        planet.resources = 0; // Can't go negative
+                        
+                        newLogs.push(`🍖 ${planet.name} suffering from starvation!`);
+                    }
+                    
+                    // Resources generated based on population and tech (AFTER consumption)
+                    const resourceGeneration = Math.floor(planet.technology * 0.5 + planet.conservation * 0.3 + planet.population * 0.05);
+                    planet.resources += resourceGeneration;
+                    
+                    // Population growth (only if resources available)
+                    if (planet.resources > 50) {
+                        planet.population = Math.floor(planet.population * 1.01);
+                    } else if (planet.resources < 20) {
+                        // Slow decline when resources are critically low
+                        planet.population = Math.floor(planet.population * 0.99);
+                    }
+                    
+                    // CIVILIZATION AGING: Natural decline over time
+                    // Add age tracking
+                    if (!planet.age) {
+                        planet.age = 0;
+                    }
+                    planet.age++;
+                    
+                    // OLD AGE DECLINE: After 200 turns, civilizations start declining
+                    if (planet.age > 200) {
+                        const ageDeclineRate = Math.min(0.02, (planet.age - 200) / 10000); // Max 2% per turn
+                        planet.population = Math.floor(planet.population * (1 - ageDeclineRate));
+                        
+                        // Technology and infrastructure decay
+                        if (planet.age % 20 === 0) {
+                            planet.technology = Math.max(1, planet.technology - 1);
+                            newLogs.push(`⌛ ${planet.name} showing signs of decline (Age: ${planet.age})`);
+                        }
+                    }
+                    
+                    // ANCIENT CIVILIZATION: After 400 turns, major collapse risk
+                    if (planet.age > 400 && Math.random() < 0.03) {
+                        planet.population = Math.floor(planet.population * 0.5);
+                        planet.military = Math.floor(planet.military * 0.5);
+                        newLogs.push(`💀 ${planet.name} experiencing civilization collapse! (Age: ${planet.age})`);
+                    }
+                    
+                    // Military requires population to maintain
+                    // Lose 5% of military each turn if population is too low
+                    const militaryCapacity = planet.population / 50;
+                    if (planet.military > militaryCapacity) {
+                        planet.military = Math.max(0, Math.floor(planet.military * 0.95));
+                    }
+                } else {
+                    // Extinct civilization
+                    planet.population = 0;
+                    planet.military = 0;
+                    planet.resources = Math.max(0, Math.floor(planet.resources * 0.9)); // Resources decay
+                    
+                    if (previousStats[planet.id].population > 0) {
+                        newLogs.push(`💀 ${planet.name} civilization has gone extinct!`);
+                    }
+                }
+            });
+
+            // AI decisions - only for living civilizations
+            for (let planet of planets) {
+                if (planet.population > 10) {
+                    const decision = await makeRealAIDecision(planet, planets);
+                    const log = executeAction(planet, decision, planets);
+                    if (log) newLogs.push(log);
+                }
+            }
+
+            // REPRODUCTION: Strong civilizations can colonize dead planets
+            planets.forEach(planet => {
+                if (planet.population > 500 && planet.resources > 500 && planet.age > 50) {
+                    // Find extinct/dead neighbors
+                    const deadPlanets = planets.filter(p => p.population === 0);
+                    
+                    if (deadPlanets.length > 0 && Math.random() < 0.05) { // 5% chance per turn if qualified
+                        const target = deadPlanets[Math.floor(Math.random() * deadPlanets.length)];
+                        
+                        // Colonization costs
+                        const colonizationCost = 200;
+                        const populationSent = Math.floor(planet.population * 0.2); // Send 20%
+                        
+                        planet.resources -= colonizationCost;
+                        planet.population -= populationSent;
+                        
+                        // Create new civilization (offspring)
+                        target.population = populationSent;
+                        target.resources = 100 + Math.floor(Math.random() * 100);
+                        target.technology = Math.floor(planet.technology * 0.7); // 70% of parent tech
+                        target.military = Math.floor(planet.military * 0.3); // 30% of parent military
+                        target.conservation = planet.conservation * 0.8; // 80% of parent conservation
+                        target.age = 0; // Reset age
+                        target.disasters = 0;
+                        target.history = [];
+                        
+                        // GENETIC INHERITANCE: Pass on learned AI weights with mutation
+                        if (aiMemory.experiences[planet.id]) {
+                            const parentMemory = aiMemory.experiences[planet.id];
+                            
+                            // Create offspring AI memory
+                            aiMemory.experiences[target.id] = {
+                                lastAction: null,
+                                lastState: null,
+                                actionWeights: {},
+                                totalReward: 0,
+                                actionHistory: [],
+                                parentId: planet.id, // Track lineage
+                                generation: (parentMemory.generation || 0) + 1
+                            };
+                            
+                            // Inherit weights with MUTATION (±20%)
+                            for (const [action, weight] of Object.entries(parentMemory.actionWeights)) {
+                                const mutation = (Math.random() - 0.5) * 0.4; // -0.2 to +0.2
+                                aiMemory.experiences[target.id].actionWeights[action] = Math.max(0.1, weight + mutation);
+                            }
+                            
+                            newLogs.push(`🚀 ${planet.name} colonized ${target.name}! (Gen ${aiMemory.experiences[target.id].generation})`);
+                        } else {
+                            // Parent has no memory, offspring starts fresh
+                            newLogs.push(`🚀 ${planet.name} colonized ${target.name}!`);
+                        }
+                        
+                        // Reset relations
+                        target.relations = {};
+                        planets.forEach(other => {
+                            if (target.id !== other.id) {
+                                // Inherit some diplomatic relations from parent
+                                if (planet.relations[other.id]) {
+                                    target.relations[other.id] = planet.relations[other.id] * 0.6; // 60% of parent's relations
+                                } else {
+                                    target.relations[other.id] = 50 + Math.random() * 30;
+                                }
+                                
+                                // Other planets recognize the offspring
+                                if (other.relations) {
+                                    other.relations[target.id] = other.relations[planet.id] ? other.relations[planet.id] * 0.6 : 50;
+                                }
+                            }
+                        });
+                    }
+                }
+            });
+
+            eventLog = [...newLogs, ...eventLog].slice(0, 20);
+            updateEventLog();
+
+            tick++;
+            document.getElementById('tickCounter').textContent = tick;
+
+            drawUniverse();
+            if (selectedPlanet) {
+                updatePlanetProfile();
+            }
+        }
+
+        function drawUniverse() {
+            ctx.fillStyle = '#0a0a1a';
+            ctx.fillRect(0, 0, 800, 325);
+
+            planets.forEach(planet => {
+                Object.keys(planet.relations).forEach(otherId => {
+                    const other = planets.find(p => p.id === parseInt(otherId));
+                    if (other && planet.id < other.id) {
+                        const relation = planet.relations[otherId];
+                        ctx.strokeStyle = relation > 70 ? 'rgba(100, 255, 100, 0.3)' :
+                                         relation < 30 ? 'rgba(255, 100, 100, 0.3)' :
+                                         'rgba(100, 100, 255, 0.2)';
+                        ctx.lineWidth = relation / 50;
+                        ctx.beginPath();
+                        ctx.moveTo(planet.x, planet.y);
+                        ctx.lineTo(other.x, other.y);
+                        ctx.stroke();
+                    }
+                });
+            });
+
+            planets.forEach(planet => {
+                // Hover glow
+                if (hoveredPlanet?.id === planet.id && selectedPlanet?.id !== planet.id) {
+                    ctx.fillStyle = planet.population > 0 ? planet.color : '#666666';
+                    ctx.globalAlpha = 0.3;
+                    ctx.beginPath();
+                    ctx.arc(planet.x, planet.y, planet.size + 5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.globalAlpha = 1.0;
+                }
+
+                // Planet body - gray out if extinct
+                if (planet.population > 0) {
+                    ctx.fillStyle = planet.color;
+                } else {
+                    ctx.fillStyle = '#333333';
+                }
+                ctx.beginPath();
+                ctx.arc(planet.x, planet.y, planet.size, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Selection highlight
+                if (selectedPlanet?.id === planet.id) {
+                    ctx.strokeStyle = '#fff';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.arc(planet.x, planet.y, planet.size, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+
+                // Show skull emoji for extinct civilizations
+                if (planet.population === 0) {
+                    ctx.font = '16px Arial';
+                    ctx.fillText('💀', planet.x - 8, planet.y + 5);
+                } else {
+                    const icons = { trade: '💰', diplomacy: '🤝', military: '⚔️', conservation: '🌿' };
+                    ctx.font = '16px Arial';
+                    ctx.fillText(icons[planet.focus] || '⭐', planet.x - 8, planet.y - planet.size - 5);
+                }
+
+                ctx.fillStyle = planet.population > 0 ? '#fff' : '#666';
+                ctx.font = '12px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(planet.name, planet.x, planet.y + planet.size + 15);
+            });
+        }
+
+        function updateEventLog() {
+            const logElement = document.getElementById('eventLog');
+            logElement.innerHTML = eventLog.map(log => 
+                `<div class="event-item">${log}</div>`
+            ).join('');
+        }
+
+        function updatePlanetProfile() {
+            const planet = planets.find(p => p.id === selectedPlanet.id);
+            if (!planet) return;
+
+            selectedPlanet = planet;
+
+            const prevStats = previousStats[planet.id] || {};
+
+            const getChange = (current, previous) => {
+                if (!previous || current === previous) return '';
+                const diff = current - previous;
+                const arrow = diff > 0 ? '↑' : '↓';
+                const colorClass = diff > 0 ? 'increase' : 'decrease';
+                return `<span class="stat-change ${colorClass}">${arrow}${Math.abs(diff)}</span>`;
+            };
+
+            const getRelationColor = (relation) => {
+                if (relation > 70) return '#4ade80';
+                if (relation > 40) return '#60a5fa';
+                return '#f87171';
+            };
+
+            const sortedRelations = Object.entries(planet.relations)
+                .sort(([, a], [, b]) => b - a)
+                .slice(0, 5);
+
+            const profileHTML = `
+                <div class="planet-header">
+                    <h3>${planet.name}</h3>
+                    <div class="planet-color" style="background-color: ${planet.color}"></div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-label">
+                            <span>👥</span>
+                            <span>Population</span>
+                        </div>
+                        ${getChange(planet.population, prevStats.population)}
+                    </div>
+                    <div class="stat-value">${planet.population.toLocaleString()}</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${Math.min(100, (planet.population / 1000) * 100)}%; background: #4ade80;"></div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-label">
+                            <span>📊</span>
+                            <span>Resources</span>
+                        </div>
+                        ${getChange(planet.resources, prevStats.resources)}
+                    </div>
+                    <div class="stat-value">${planet.resources.toLocaleString()}</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${Math.min(100, (planet.resources / 500) * 100)}%; background: #fbbf24;"></div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-label">
+                            <span>⚡</span>
+                            <span>Technology</span>
+                        </div>
+                        ${getChange(planet.technology, prevStats.technology)}
+                    </div>
+                    <div class="stat-value">${planet.technology.toLocaleString()}</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${Math.min(100, (planet.technology / 100) * 100)}%; background: #60a5fa;"></div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-label">
+                            <span>⚔️</span>
+                            <span>Military</span>
+                        </div>
+                        ${getChange(planet.military, prevStats.military)}
+                    </div>
+                    <div class="stat-value">${planet.military.toLocaleString()}</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${Math.min(100, (planet.military / 200) * 100)}%; background: #f87171;"></div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-label">
+                            <span>🌿</span>
+                            <span>Conservation</span>
+                        </div>
+                        ${getChange(Math.round(planet.conservation), Math.round(prevStats.conservation))}
+                    </div>
+                    <div class="stat-value">${Math.round(planet.conservation)}</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${Math.min(100, planet.conservation)}%; background: #4ade80;"></div>
+                    </div>
+                </div>
+
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-item-label">Focus</div>
+                        <div class="info-item-value" style="color: #60a5fa; text-transform: capitalize;">${planet.focus}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-item-label">Disasters</div>
+                        <div class="info-item-value">⚠️ ${planet.disasters}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-item-label">Civilization Age</div>
+                        <div class="info-item-value" style="color: ${planet.age > 400 ? '#f87171' : planet.age > 200 ? '#fbbf24' : '#4ade80'};">
+                            ${planet.age || 0} turns
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-item-label">Status</div>
+                        <div class="info-item-value" style="color: ${planet.age > 400 ? '#f87171' : planet.age > 200 ? '#fbbf24' : '#4ade80'};">
+                            ${planet.age > 400 ? '🏚️ Ancient' : planet.age > 200 ? '⌛ Aging' : '🌱 Young'}
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-item-label">Generation</div>
+                        <div class="info-item-value" style="color: #60a5fa;">
+                            ${aiMemory.experiences[planet.id]?.generation ? 
+                                `Gen ${aiMemory.experiences[planet.id].generation}` : 
+                                'Gen 0 (Original)'}
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-item-label">Lineage</div>
+                        <div class="info-item-value">
+                            ${aiMemory.experiences[planet.id]?.parentId !== undefined ? 
+                                `🧬 Child of ${planets.find(p => p.id === aiMemory.experiences[planet.id].parentId)?.name || 'Unknown'}` : 
+                                '🌟 Founder'}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="relations-list">
+                    <h4>❤️ Diplomatic Relations</h4>
+                    ${sortedRelations.map(([id, relation]) => {
+                        const other = planets.find(p => p.id === parseInt(id));
+                        if (!other) return '';
+                        return `
+                            <div class="relation-item">
+                                <span>${other.name}</span>
+                                <div class="relation-bar">
+                                    <div class="relation-progress">
+                                        <div class="progress-fill" style="width: ${relation}%; background: ${getRelationColor(relation)};"></div>
+                                    </div>
+                                    <span style="color: ${getRelationColor(relation)};">${Math.round(relation)}</span>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+
+                <div class="history-list">
+                    <h4>Recent Actions</h4>
+                    ${planet.history.slice(-8).reverse().map(entry => 
+                        `<div class="history-item"><span class="history-tick">T${entry.tick}</span> • ${entry.action}</div>`
+                    ).join('') || '<div class="history-item" style="font-style: italic;">No actions yet...</div>'}
+                </div>
+
+                <div class="relations-list">
+                    <h4>🧠 AI Insights</h4>
+                    ${generateAIInsights(planet)}
+                </div>
+            `;
+
+            const profileElement = document.getElementById('planetProfile');
+            profileElement.className = 'panel selected';
+            profileElement.innerHTML = profileHTML;
+        }
+
+        // Generate AI insights visualization
+        function generateAIInsights(planet) {
+            const memory = aiMemory.experiences[planet.id];
+            
+            if (!memory || !memory.actionHistory || memory.actionHistory.length === 0) {
+                return `<div class="history-item" style="font-style: italic; margin-top: 8px;">AI is still learning...</div>`;
+            }
+
+            // Get learned weights
+            const weights = memory.actionWeights;
+            const sortedWeights = Object.entries(weights).sort((a, b) => b[1] - a[1]);
+
+            // Get recent performance
+            const recentActions = memory.actionHistory.slice(-5);
+            const avgReward = recentActions.reduce((sum, e) => sum + e.reward, 0) / recentActions.length;
+            const totalReward = memory.totalReward;
+
+            // Calculate action statistics
+            const actionStats = {};
+            memory.actionHistory.forEach(entry => {
+                if (!actionStats[entry.action]) {
+                    actionStats[entry.action] = { count: 0, totalReward: 0 };
+                }
+                actionStats[entry.action].count++;
+                actionStats[entry.action].totalReward += entry.reward;
+            });
+
+            // Determine AI personality based on weights
+            const topAction = sortedWeights[0];
+            let personality = "Balanced";
+            if (topAction[1] > 1.5) {
+                personality = topAction[0].charAt(0).toUpperCase() + topAction[0].slice(1) + "-focused";
+            }
+
+            return `
+                <div style="margin-top: 8px; font-size: 0.75rem;">
+                    <div style="margin-bottom: 8px; padding: 6px; background: #111827; border-radius: 4px;">
+                        <div style="color: #60a5fa; font-weight: 600; margin-bottom: 4px;">Strategy Profile</div>
+                        <div style="color: #d1d5db;">${personality}</div>
+                        <div style="color: #9ca3af; margin-top: 2px;">Total Learning: ${totalReward.toFixed(1)} points</div>
+                        <div style="color: #9ca3af;">Recent Avg: ${avgReward.toFixed(1)} per action</div>
+                    </div>
+
+                    <div style="margin-bottom: 8px;">
+                        <div style="color: #9ca3af; font-weight: 600; margin-bottom: 4px;">Learned Action Preferences</div>
+                        ${sortedWeights.slice(0, 4).map(([action, weight]) => {
+                            const barWidth = Math.min(100, (weight / 2.0) * 100);
+                            const color = weight > 1.3 ? '#4ade80' : weight > 0.8 ? '#60a5fa' : '#f87171';
+                            return `
+                                <div style="margin-bottom: 4px;">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;">
+                                        <span style="color: #d1d5db; font-size: 0.7rem; text-transform: capitalize;">${action}</span>
+                                        <span style="color: ${color}; font-size: 0.7rem; font-weight: 600;">${weight.toFixed(2)}</span>
+                                    </div>
+                                    <div style="width: 100%; height: 4px; background: #374151; border-radius: 2px; overflow: hidden;">
+                                        <div style="width: ${barWidth}%; height: 100%; background: ${color};"></div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <div style="margin-bottom: 8px;">
+                        <div style="color: #9ca3af; font-weight: 600; margin-bottom: 4px;">Recent Learning</div>
+                        ${recentActions.reverse().map(entry => {
+                            const rewardColor = entry.reward > 0 ? '#4ade80' : '#f87171';
+                            const rewardIcon = entry.reward > 0 ? '↑' : '↓';
+                            return `
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 3px; padding: 3px; background: #111827; border-radius: 3px;">
+                                    <span style="color: #d1d5db; font-size: 0.65rem; text-transform: capitalize;">${entry.action}</span>
+                                    <span style="color: ${rewardColor}; font-size: 0.65rem; font-weight: 600;">${rewardIcon} ${Math.abs(entry.reward).toFixed(1)}</span>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    ${actionStats[topAction[0]] ? `
+                        <div style="padding: 6px; background: #111827; border-radius: 4px;">
+                            <div style="color: #fbbf24; font-weight: 600; font-size: 0.7rem;">Most Used Strategy</div>
+                            <div style="color: #d1d5db; margin-top: 2px; text-transform: capitalize;">${topAction[0]}</div>
+                            <div style="color: #9ca3af; font-size: 0.65rem; margin-top: 2px;">
+                                Used ${actionStats[topAction[0]].count}x • 
+                                Avg reward: ${(actionStats[topAction[0]].totalReward / actionStats[topAction[0]].count).toFixed(1)}
+                            </div>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        // Update AI status display
+        function updateAIStatus(status) {
+            const statusElement = document.getElementById('aiStatusText');
+            if (status === 'Active ✓' || status === 'Learning ✓') {
+                statusElement.textContent = status;
+                statusElement.style.color = '#4ade80';
+            } else if (status === 'Fallback') {
+                statusElement.textContent = status;
+                statusElement.style.color = '#fbbf24';
+            } else {
+                statusElement.textContent = status;
+                statusElement.style.color = '#f87171';
+            }
+        }
+
+        canvas.addEventListener('click', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            const x = (e.clientX - rect.left) * scaleX;
+            const y = (e.clientY - rect.top) * scaleY;
+
+            console.log('Click coordinates:', x, y);
+
+            let clicked = null;
+            for (let planet of planets) {
+                const dx = planet.x - x;
+                const dy = planet.y - y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                
+                console.log(`${planet.name}: distance=${distance}, size=${planet.size}`);
+                
+                if (distance <= planet.size) {
+                    clicked = planet;
+                    console.log('Selected:', planet.name);
+                    break;
+                }
+            }
+
+            selectedPlanet = clicked;
+            drawUniverse();
+            
+            if (selectedPlanet) {
+                updatePlanetProfile();
+            } else {
+                document.getElementById('planetProfile').className = 'panel placeholder';
+                document.getElementById('planetProfile').innerHTML = `
+                    <div class="placeholder-icon">🌍</div>
+                    <p class="placeholder-text">Click on a planet to view its profile</p>
+                `;
+            }
+        });
+
+        // Add hover effect
+        let hoveredPlanet = null;
+        canvas.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            const x = (e.clientX - rect.left) * scaleX;
+            const y = (e.clientY - rect.top) * scaleY;
+
+            let newHovered = null;
+            for (let planet of planets) {
+                const dx = planet.x - x;
+                const dy = planet.y - y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                
+                if (distance <= planet.size) {
+                    newHovered = planet;
+                    canvas.style.cursor = 'pointer';
+                    break;
+                }
+            }
+
+            if (!newHovered) {
+                canvas.style.cursor = 'default';
+            }
+
+            if (hoveredPlanet !== newHovered) {
+                hoveredPlanet = newHovered;
+                drawUniverse();
+            }
+        });
+
+        document.getElementById('pauseBtn').addEventListener('click', () => {
+            isPaused = !isPaused;
+            document.getElementById('pauseText').textContent = isPaused ? 'Resume' : 'Pause';
+            document.getElementById('pauseBtn').innerHTML = isPaused ? 
+                '<span>▶</span><span id="pauseText">Resume</span>' :
+                '<span>⏸</span><span id="pauseText">Pause</span>';
+            
+            if (!isPaused) {
+                startGame();
+            } else {
+                if (gameInterval) clearInterval(gameInterval);
+            }
+        });
+
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            planets = initializePlanets();
+            selectedPlanet = null;
+            tick = 0;
+            eventLog = [];
+            previousStats = {};
+            document.getElementById('tickCounter').textContent = '0';
+            document.getElementById('eventLog').innerHTML = '';
+            document.getElementById('planetProfile').className = 'panel placeholder';
+            document.getElementById('planetProfile').innerHTML = `
+                <div class="placeholder-icon">🌍</div>
+                <p class="placeholder-text">Click on a planet to view its profile</p>
+            `;
+            drawUniverse();
+        });
+
+        document.getElementById('speedSelect').addEventListener('change', (e) => {
+            speed = parseInt(e.target.value);
+            if (!isPaused) {
+                if (gameInterval) clearInterval(gameInterval);
+                startGame();
+            }
+        });
+
+        function startGame() {
+            if (gameInterval) clearInterval(gameInterval);
+            gameInterval = setInterval(simulationTick, speed);
+        }
+
+        planets = initializePlanets();
+        drawUniverse();
+        startGame();
+    </script>
+</body>
+</html>
